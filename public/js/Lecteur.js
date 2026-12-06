@@ -11,7 +11,7 @@ class Lecteur {
       events: {
         onReady: () => this.quandPret(),
         onStateChange: (event) => this.quandEtatChange(event),
-        onError: (event) => console.log("Erreur YouTube :", event.data),
+        onError: (event) => this.quandErreur(event),
       },
     });
   }
@@ -104,6 +104,12 @@ class Lecteur {
     this.envoyer("video:seek", { position: position });
   }
 
+  quandErreur(event) {
+    console.log("Erreur YouTube :", event.data);
+    notifier("Cette vidéo ne peut pas être lue, on passe à la suivante", true);
+    this.envoyer("video:fin", { idVideo: this.idVideo });
+  }
+  
   rejoindre() {
     this.player.unMute();
     const enLectureIci = this.player.getPlayerState() === YT.PlayerState.PLAYING;
