@@ -8,6 +8,7 @@ const Serveur = require("./logique/Serveur");
 const brancherSalon = require("./sockets/salon");
 const brancherPlaylist = require("./sockets/playlist");
 const brancherVideo = require("./sockets/video");
+const brancherChat = require("./sockets/chat");
 
 const PORT = process.env.PORT || 3000;
 
@@ -27,7 +28,7 @@ io.on("connection", (socket) => {
   brancherSalon(io, socket, serveur);
   brancherPlaylist(io, socket, serveur);
   brancherVideo(io, socket, serveur);
-  // les autres lots ajouteront ici : brancherChat, brancherPlaylist
+  brancherChat(io, socket, serveur);
 });
 
 httpServeur.listen(PORT, () => {
