@@ -125,3 +125,14 @@ test("un lien invalide renvoie une erreur seulement à celui qui l'a envoyé", a
   await new Promise((resolve) => setTimeout(resolve, 200));
   assert.strictEqual(b_a_recu_erreur, false);
 });
+
+test("un message du chat est reçu par les deux participants avec le pseudo", async () => {
+  const { a, b } = await preparerSalon();
+  const pourA = attendre(a, "chat:message");
+  const pourB = attendre(b, "chat:message");
+  a.emit("chat:envoyer", { texte: "salut" });
+  assert.strictEqual((await pourA).texte, "salut");
+  const messageB = await pourB;
+  assert.strictEqual(messageB.texte, "salut");
+  assert.strictEqual(messageB.pseudo, "Alice");
+});
