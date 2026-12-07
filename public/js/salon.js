@@ -134,6 +134,7 @@ class PageSalon {
     this.connexion.ecouter("chat:message", (message) => this.afficherMessage(message));
     this.connexion.ecouter("playlist:liste", (liste) => this.afficherPlaylist(liste));
     this.connexion.ecouter("video:etat", (etat) => this.appliquerEtatVideo(etat));
+    this.connexion.ecouter("video:action", (donnees) => this.annoncerActionVideo(donnees));
   }
 
   // ---------- Participants (F5) ----------
@@ -187,6 +188,18 @@ class PageSalon {
     this.anciensParticipants = liste;
   }
 
+  annoncerActionVideo(donnees) {
+    const textes = {
+      pause: " a mis pause",
+      play: " a relancé la vidéo",
+      charger: " a lancé une nouvelle vidéo",
+    };
+    const texte = textes[donnees.action];
+    if (texte !== undefined) {
+      this.afficherNotification(donnees.pseudo + texte);
+    }
+  }
+
   // ajoute une ligne grise dans le chat
   afficherNotification(texte) {
     const li = document.createElement("li");
@@ -195,7 +208,7 @@ class PageSalon {
     this.listeMessages.append(li);
     this.listeMessages.scrollTop = this.listeMessages.scrollHeight;
   }
-  
+
   // ---------- Chat (F3) ----------
 
   afficherMessage(message) {

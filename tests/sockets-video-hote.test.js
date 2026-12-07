@@ -83,3 +83,37 @@ test("l'hôte peut exclure un participant, un autre participant ne le peut pas",
   assert.notStrictEqual(sortie, undefined);
   assert.strictEqual(serveur.trouverSalon(code).participants.has("c"), false);
 });
+
+// F15 : le salon est prévenu quand l'hôte met pause ou relance la vidéo.
+test("F15 : mettre pause puis relancer est annoncé au salon avec le pseudo", () => {
+  const { envois, fauxSocket } = preparer();
+  const a = fauxSocket("a");
+  a.envoyer("salon:creer", { pseudo: "Alice" });
+  const code = a.dernier().donnees.code;
+  a.envoyer("video:charger", { url: "https://youtu.be/dQw4w9WgXcQ" });
+  a.envoyer("video:play", { position: 0 });
+  a.envoyer("video:pause", { position: 5 });
+  const actions = envois.filter((e) => e.code === code && e.evenement === "video:action");
+  assert.deepStrictEqual(
+    actions.map((e) => e.donnees),
+    [
+      { pseudo: "Alice", action: "charger" },
+      { pseudo: "Alice", action: "play" },
+      { pseudo: "Alice", action: "pause" },
+    ],
+  );
+});
+
+test("F15 : une deuxième pause de suite n'est pas annoncée deux fois", () => {
+  const { envois, fauxSocket } = preparer();
+  const a = fauxSocket("a");
+  a.envoyer("salon:creer", { pseudo: "Alice" });
+  a.envoyer("video:charger", { url: "https://youtu.be/dQw4w9WgXcQ" });
+  a.envoyer("video:play", { position: 0 });
+  a.envoyer("video:pause", { position: 5 });
+  a.envoyer("video:pause", { position: 5 });
+  const pauses = envois.filter(
+    (e) => e.evenement === "video:action" && e.donnees.action === "pause",
+  );
+  assert.strictEqual(pauses.length, 1);
+});
