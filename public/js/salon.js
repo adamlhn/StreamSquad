@@ -20,6 +20,9 @@ class PageSalon {
     this.listePlaylist = document.getElementById("liste-playlist");
     this.nombrePlaylist = document.getElementById("nombre-playlist");
     this.playlistVide = document.getElementById("playlist-vide");
+    this.listeHistorique = document.getElementById("liste-historique");
+    this.nombreHistorique = document.getElementById("nombre-historique");
+    this.historiqueVide = document.getElementById("historique-vide");
     this.aucuneVideo = document.getElementById("aucune-video");
     this.boutonRejoindreLecture = document.getElementById("bouton-rejoindre-lecture");
 
@@ -48,6 +51,7 @@ class PageSalon {
       this.afficherMessage(message);
     }
     this.afficherPlaylist(etat.playlist);
+    this.afficherHistorique(etat.historique || []);
     this.appliquerEtatVideo(etat.lecture);
   }
 
