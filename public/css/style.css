@@ -556,3 +556,46 @@ body.clair .compteur {
     font-style: italic;
     color: var(--texte-doux);
 }
+
+/* ===== Chat en volet flottant (F11) ===== */
+@media (min-width: 901px) {
+    /* la vidéo prend toute la largeur */
+    body.chat-flottant .grille-salon {
+        grid-template-columns: 1fr;
+    }
+
+    /* repère pour placer le chat */
+    body.chat-flottant .grille-salon {
+        position: relative;
+    }
+
+    /* le chat flotte par-dessus la vidéo, à droite, et ne dépasse pas la vidéo */
+    body.chat-flottant .panneau-chat {
+        position: absolute;
+        top: 36px;
+        right: 40px;
+        width: 340px;
+        height: calc((min(100vw, 1400px) - 48px) * 9 / 16 - 32px);
+        min-height: 0;
+        z-index: 5;
+        background-color: rgba(20, 26, 42, 0.75);
+        backdrop-filter: blur(10px);
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+
+    /* la liste des messages prend toute la hauteur du volet */
+    body.chat-flottant .liste-messages {
+        max-height: none;
+    }
+
+    body.clair.chat-flottant .panneau-chat {
+        background-color: rgba(255, 255, 255, 0.8);
+    }
+}
+
+/* sur petit écran, le chat reste sous la vidéo : le bouton est inutile */
+@media (max-width: 900px) {
+    #bouton-chat-flottant {
+        display: none;
+    }
+}
