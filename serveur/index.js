@@ -29,7 +29,7 @@ serveur.demarrerSynchro();
 const comptes = new Comptes(path.join(__dirname, "..", "comptes.json"));
 
 io.on("connection", (socket) => {
-  brancherSalon(io, socket, serveur);
+  brancherSalon(io, socket, serveur, comptes);
   brancherPlaylist(io, socket, serveur);
   brancherVideo(io, socket, serveur);
   brancherChat(io, socket, serveur);
