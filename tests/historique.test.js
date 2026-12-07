@@ -7,3 +7,11 @@ test("un historique neuf est vide", () => {
   const historique = new Historique();
   assert.deepStrictEqual(historique.liste(), []);
 });
+
+test("ajouter une vidéo la met à la fin de l'historique", () => {
+  const historique = new Historique();
+  historique.ajouter("M7lc1UVf-VE");
+  historique.ajouter("dQw4w9WgXcQ");
+  // L'ordre d'arrivée est gardé : la plus récente est en dernier.
+  assert.deepStrictEqual(historique.liste(), ["M7lc1UVf-VE", "dQw4w9WgXcQ"]);
+});

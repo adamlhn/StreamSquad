@@ -5,6 +5,11 @@ class Historique {
     this.videos = [];
   }
 
+  // Ajoute une vidéo terminée à la fin de l'historique.
+  ajouter(idVideo) {
+    this.videos.push(idVideo);
+  }
+  
   // Renvoie une copie : on ne peut pas modifier l'historique de l'extérieur.
   liste() {
     return [...this.videos];
