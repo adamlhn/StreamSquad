@@ -35,6 +35,9 @@ function brancherPlaylist(io, socket, serveur) {
     if (resultat.action === "ignoree") {
       return;
     }
+    // F9 : la vidéo terminée est ajoutée à l'historique du salon, puis envoyée à tous.
+    salon.historique.ajouter(donnees.idVideo);
+    io.to(salon.code).emit("historique:liste", salon.historique.liste());
     io.to(salon.code).emit("video:etat", salon.lecture.etat());
     io.to(salon.code).emit("playlist:liste", salon.playlist.liste());
   });
