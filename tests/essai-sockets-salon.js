@@ -42,6 +42,15 @@ function fauxSocket(id) {
   return socket;
 }
  
+function dernierEnvoi(evenement) {
+  for (let i = envoisSalon.length - 1; i >= 0; i--) {
+    if (envoisSalon[i].evenement === evenement) {
+      return envoisSalon[i];
+    }
+  }
+  return null;
+}
+
 const serveur = new Serveur(() => {}, 1000);
  
 const a = fauxSocket("socket-a");
@@ -54,7 +63,7 @@ console.log("Test 3 - socket dans la room (true) :", a.rooms.includes(code));
 const b = fauxSocket("socket-b");
 b.envoyer("salon:rejoindre", { code: code.toLowerCase(), pseudo: "Sophiane" });
 console.log("Test 4 - pseudo en double (Sophiane_2) :", b.dernier().donnees.moi.pseudo);
-const liste = envoisSalon[envoisSalon.length - 1];
+const liste = dernierEnvoi("participants:liste");
 console.log("Test 5 - participants:liste diffusée (2) :", liste.evenement, liste.donnees.length);
  
 const c = fauxSocket("socket-c");
@@ -67,7 +76,7 @@ b.envoyer("salon:rejoindre", { code: code, pseudo: "Bis" });
 console.log("Test 9 - rejoindre 2 fois refusé :", b.dernier());
  
 b.envoyer("salon:quitter");
-const liste2 = envoisSalon[envoisSalon.length - 1];
+const liste2 = dernierEnvoi("participants:liste");
 console.log("Test 10 - liste après départ (1) :", liste2.donnees.length);
 console.log("Test 11 - socket sorti de la room (false) :", b.rooms.includes(code));
  
