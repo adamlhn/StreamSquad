@@ -1,4 +1,5 @@
 const extraireIdVideo = require("../logique/extraireIdVideo");
+const { estHote } = require("../logique/hote");
 
 function brancherVideo(io, socket, serveur) {
   function salonActuel() {
@@ -16,9 +17,21 @@ function brancherVideo(io, socket, serveur) {
     return data !== undefined && typeof data.position === "number";
   }
 
+  // F10 : seul l'hôte contrôle la vidéo. Les autres reçoivent une erreur.
+  function estAutorise(salon) {
+    if (estHote(socket.id, salon.hote)) {
+      return true;
+    }
+    socket.emit("erreur", {
+      code: "PAS_HOTE",
+      message: "Seul l'hôte peut contrôler la vidéo",
+    });
+    return false;
+  }
+
   socket.on("video:play", (data) => {
     const salon = salonActuel();
-    if (salon === null || !positionValide(data)) {
+    if (salon === null || !positionValide(data) || !estAutorise(salon)) {      
       return;
     }
     salon.lecture.play(data.position);
@@ -27,7 +40,7 @@ function brancherVideo(io, socket, serveur) {
 
   socket.on("video:pause", (data) => {
     const salon = salonActuel();
-    if (salon === null || !positionValide(data)) {
+    if (salon === null || !positionValide(data) || !estAutorise(salon)) {      
       return;
     }
     salon.lecture.pause(data.position);
@@ -36,7 +49,7 @@ function brancherVideo(io, socket, serveur) {
 
   socket.on("video:seek", (data) => {
     const salon = salonActuel();
-    if (salon === null || !positionValide(data)) {
+    if (salon === null || !positionValide(data) || !estAutorise(salon)) {      
       return;
     }
     salon.lecture.seek(data.position);
@@ -45,7 +58,7 @@ function brancherVideo(io, socket, serveur) {
 
   socket.on("video:charger", (data) => {
     const salon = salonActuel();
-    if (salon === null || data === undefined) {
+    if (salon === null || data === undefined || !estAutorise(salon)) {      
       return;
     }
     const id = extraireIdVideo(data.url);
