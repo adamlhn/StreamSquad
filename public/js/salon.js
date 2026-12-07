@@ -20,6 +20,9 @@ class PageSalon {
     this.listePlaylist = document.getElementById("liste-playlist");
     this.nombrePlaylist = document.getElementById("nombre-playlist");
     this.playlistVide = document.getElementById("playlist-vide");
+    this.listeHistorique = document.getElementById("liste-historique");
+    this.nombreHistorique = document.getElementById("nombre-historique");
+    this.historiqueVide = document.getElementById("historique-vide");
     this.aucuneVideo = document.getElementById("aucune-video");
     this.boutonRejoindreLecture = document.getElementById("bouton-rejoindre-lecture");
 
@@ -48,6 +51,7 @@ class PageSalon {
       this.afficherMessage(message);
     }
     this.afficherPlaylist(etat.playlist);
+    this.afficherHistorique(etat.historique || []);
     this.appliquerEtatVideo(etat.lecture);
   }
 
@@ -134,6 +138,7 @@ class PageSalon {
     this.connexion.ecouter("participants:liste", (liste) => this.afficherParticipants(liste));
     this.connexion.ecouter("chat:message", (message) => this.afficherMessage(message));
     this.connexion.ecouter("playlist:liste", (liste) => this.afficherPlaylist(liste));
+    this.connexion.ecouter("historique:liste", (liste) => this.afficherHistorique(liste));
     this.connexion.ecouter("salon:hote", (donnees) => this.changerHote(donnees.hote));
     this.connexion.ecouter("video:etat", (etat) => this.appliquerEtatVideo(etat));
     this.connexion.ecouter("video:action", (donnees) => this.annoncerActionVideo(donnees));
@@ -304,7 +309,28 @@ class PageSalon {
     this.nombrePlaylist.textContent = liste.length;
     this.playlistVide.hidden = liste.length > 0;
   }
+  // ---------- Historique (F9) ----------
 
+  // affiche les vidéos déjà regardées, la plus récente en premier
+  afficherHistorique(liste) {
+    this.listeHistorique.innerHTML = "";
+    const plusRecenteDabord = [...liste].reverse();
+    for (const idVideo of plusRecenteDabord) {
+      const li = document.createElement("li");
+
+      const miniature = document.createElement("img");
+      miniature.src = "https://i.ytimg.com/vi/" + idVideo + "/mqdefault.jpg";
+      miniature.alt = "";
+
+      const texte = document.createElement("span");
+      texte.textContent = "youtu.be/" + idVideo;
+
+      li.append(miniature, texte);
+      this.listeHistorique.append(li);
+    }
+    this.nombreHistorique.textContent = liste.length;
+    this.historiqueVide.hidden = liste.length > 0;
+  }
   // ---------- Vidéo (F2, F6) ----------
 
   // appelé par onYouTubeIframeAPIReady (voir accueil.js)
