@@ -15,3 +15,12 @@ test("ajouter une vidéo la met à la fin de l'historique", () => {
   // L'ordre d'arrivée est gardé : la plus récente est en dernier.
   assert.deepStrictEqual(historique.liste(), ["M7lc1UVf-VE", "dQw4w9WgXcQ"]);
 });
+
+test("liste() renvoie une copie : la modifier ne change pas l'historique", () => {
+  const historique = new Historique();
+  historique.ajouter("M7lc1UVf-VE");
+  const copie = historique.liste();
+  copie.push("intrus");
+  // L'historique d'origine n'a pas bougé.
+  assert.deepStrictEqual(historique.liste(), ["M7lc1UVf-VE"]);
+});
