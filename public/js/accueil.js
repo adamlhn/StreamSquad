@@ -64,21 +64,38 @@ formulaireRejoindre.addEventListener("submit", (event) => {
 // le serveur a accepté : on passe de l'accueil au salon
 connexion.ecouter("salon:rejoint", (etat) => {
   afficherErreur("");
+  enReconnexion = false;
+  retenirSalon(etat.code, etat.moi.pseudo);
   pageAccueil.hidden = true;
   pageSalon.ouvrir(etat);
 });
 
 connexion.ecouter("erreur", (erreur) => {
   const texte = erreur.message || "Une erreur est survenue.";
+    // le salon n'existe plus quand on revient : retour à l'accueil
+  if (enReconnexion) {
+    enReconnexion = false;
+    oublierSalon();
+    pageSalon.page.hidden = true;
+    pageAccueil.hidden = false;
+    history.replaceState(null, "", "/");
+  }
   if (pageAccueil.hidden) {
     notifier(texte, true); // dans le salon
   } else {
     afficherErreur(texte); // sur l'accueil
   }
 });
-
+// l'hôte nous a exclu : retour à l'accueil, sans reconnexion automatique (F10)
+connexion.ecouter("salon:exclu", () => {
+  oublierSalon();
+  pageSalon.fermer();
+  pageAccueil.hidden = false;
+  afficherErreur("Vous avez été exclu du salon par l'hôte.");
+});
 // bouton "Quitter" : retour à l'accueil
 document.getElementById("bouton-quitter").addEventListener("click", () => {
+  oublierSalon();
   pageSalon.fermer();
   pageAccueil.hidden = false;
 });
@@ -87,3 +104,42 @@ document.getElementById("bouton-quitter").addEventListener("click", () => {
 function onYouTubeIframeAPIReady() {
   pageSalon.creerLecteur();
 }
+
+// ---------- Reconnexion après une coupure ----------
+
+let enReconnexion = false;
+
+// on retient le salon et le pseudo dans l'onglet (effacé quand l'onglet est fermé)
+function retenirSalon(code, pseudo) {
+  sessionStorage.setItem("salon", JSON.stringify({ code: code, pseudo: pseudo }));
+}
+
+function oublierSalon() {
+  sessionStorage.removeItem("salon");
+}
+
+function salonRetenu() {
+  const texte = sessionStorage.getItem("salon");
+  if (texte === null) {
+    return null;
+  }
+  return JSON.parse(texte);
+}
+
+// "connect" arrive à la 1re connexion, puis après chaque coupure
+connexion.ecouter("connect", () => {
+  const salon = salonRetenu();
+  const codeDansAdresse = new URLSearchParams(location.search).get("code");
+  // on revient dans le salon seulement si l'adresse est encore celle du salon
+  if (salon !== null && salon.code === codeDansAdresse) {
+    enReconnexion = true;
+    connexion.rejoindreSalon(salon.code, salon.pseudo);
+  }
+});
+
+// la connexion a coupé pendant qu'on était dans un salon
+connexion.ecouter("disconnect", () => {
+  if (pageAccueil.hidden) {
+    notifier("Connexion perdue, reconnexion en cours...", true);
+  }
+});

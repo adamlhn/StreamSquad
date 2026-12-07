@@ -9,6 +9,7 @@ class PageSalon {
     this.code = null;
     this.lecteur = null;
     this.etatEnAttente = null; // état vidéo reçu avant que le lecteur soit prêt
+    this.anciensParticipants = null; // pour savoir qui arrive et qui part (F15)
 
     // éléments de la page
     this.page = document.getElementById("page-salon");
@@ -32,6 +33,7 @@ class PageSalon {
   ouvrir(etat) {
     this.code = etat.code;
     this.moi = etat.moi;
+    this.hote = etat.hote; // id de l'hôte du salon (F10)
 
     this.codeAffiche.textContent = etat.code;
     this.page.hidden = false;
@@ -39,6 +41,7 @@ class PageSalon {
     // met le code dans l'adresse : la page peut être partagée telle quelle
     history.replaceState(null, "", "?code=" + etat.code);
 
+    this.anciensParticipants = null;
     this.afficherParticipants(etat.participants);
     this.listeMessages.innerHTML = "";
     for (const message of etat.messages) {
@@ -131,12 +134,15 @@ class PageSalon {
     this.connexion.ecouter("participants:liste", (liste) => this.afficherParticipants(liste));
     this.connexion.ecouter("chat:message", (message) => this.afficherMessage(message));
     this.connexion.ecouter("playlist:liste", (liste) => this.afficherPlaylist(liste));
+    this.connexion.ecouter("salon:hote", (donnees) => this.changerHote(donnees.hote));
     this.connexion.ecouter("video:etat", (etat) => this.appliquerEtatVideo(etat));
+    this.connexion.ecouter("video:action", (donnees) => this.annoncerActionVideo(donnees));
   }
 
   // ---------- Participants (F5) ----------
 
   afficherParticipants(liste) {
+    this.annoncerArriveesEtDeparts(liste);
     this.listeParticipants.innerHTML = "";
     for (const participant of liste) {
       const li = document.createElement("li");
@@ -150,15 +156,93 @@ class PageSalon {
       nom.textContent = participant.pseudo;
 
       li.append(avatar, nom);
+      
+        // badge "hôte" à côté du pseudo de l'hôte (F10)
+      if (participant.id === this.hote) {
+        const hote = document.createElement("span");
+        hote.className = "badge-hote";
+        hote.textContent = "👑 hôte";
+        li.append(hote);
+      }
+
       if (this.moi !== null && participant.id === this.moi.id) {
         const toi = document.createElement("span");
         toi.className = "badge-toi";
         toi.textContent = "toi";
         li.append(toi);
-      }
+      } else if (this.jeSuisHote()) {
+        // bouton "Exclure", visible seulement pour l'hôte (F10)
+        const exclure = document.createElement("button");
+        exclure.className = "bouton-exclure";
+        exclure.type = "button";
+        exclure.textContent = "Exclure";
+        exclure.addEventListener("click", () => {
+          if (confirm("Exclure " + participant.pseudo + " du salon ?")) {
+            this.connexion.exclureParticipant(participant.id);
+          }
+        });
+        li.append(exclure);
+      }    
+        
       this.listeParticipants.append(li);
     }
     this.nombreParticipants.textContent = liste.length;
+  }
+  // ---------- Hôte (F10) ----------
+
+  jeSuisHote() {
+    return this.moi !== null && this.moi.id === this.hote;
+  }
+
+  // le serveur annonce un (nouvel) hôte : on redessine la liste
+  changerHote(hote) {
+    this.hote = hote;
+    if (this.anciensParticipants !== null) {
+      this.afficherParticipants(this.anciensParticipants);
+    }
+  }
+  // ---------- Notifications dans le chat (F15) ----------
+
+  // compare l'ancienne liste et la nouvelle pour trouver qui arrive et qui part
+  annoncerArriveesEtDeparts(liste) {
+    if (this.anciensParticipants !== null) {
+      // nouveaux : dans la nouvelle liste mais pas dans l'ancienne
+      for (const participant of liste) {
+        const etaitLa = this.anciensParticipants.some((p) => p.id === participant.id);
+        if (!etaitLa) {
+          this.afficherNotification(participant.pseudo + " a rejoint le salon");
+        }
+      }
+      // partis : dans l'ancienne liste mais plus dans la nouvelle
+      for (const participant of this.anciensParticipants) {
+        const estEncoreLa = liste.some((p) => p.id === participant.id);
+        if (!estEncoreLa) {
+          this.afficherNotification(participant.pseudo + " a quitté le salon");
+        }
+      }
+    }
+    this.anciensParticipants = liste;
+  }
+
+  annoncerActionVideo(donnees) {
+    const textes = {
+      pause: " a mis pause",
+      play: " a relancé la vidéo",
+      charger: " a lancé une nouvelle vidéo",
+    };
+    const texte = textes[donnees.action];
+    if (texte !== undefined) {
+      this.afficherNotification(donnees.pseudo + texte);
+    }
+  }
+
+  // ajoute une ligne grise dans le chat
+  afficherNotification(texte) {
+    const li = document.createElement("li");
+    li.className = "message-systeme";
+    li.textContent = texte;
+    this.listeMessages.append(li);
+    this.listeMessages.scrollTop = this.listeMessages.scrollHeight;
   }
 
   // ---------- Chat (F3) ----------
