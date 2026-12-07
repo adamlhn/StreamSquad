@@ -1,5 +1,6 @@
 const Participant = require("./Participant");
 const Message = require("./Message");
+const { choisirHote } = require("./hote");
 const Lecture = require("./Lecture");
 
 const MAX_MESSAGES = 50;
@@ -11,6 +12,8 @@ class Salon {
     this.messages = [];
     this.lecture = new Lecture();
     this.playlist = playlist;
+    // F10 : identifiant du socket de l'hôte, null tant que le salon est vide.
+    this.hote = null;
   }
 
   ajouterParticipant(id, pseudo) {
@@ -20,6 +23,8 @@ class Salon {
     const participant = new Participant(id, pseudo);
     participant.pseudo = this.pseudoLibre(participant.pseudo);
     this.participants.set(id, participant);
+    // F10 : l'hôte est mis à jour quand quelqu'un entre (le premier devient hôte).
+    this.hote = choisirHote(this.participants, this.hote);
     return participant;
   }
 
