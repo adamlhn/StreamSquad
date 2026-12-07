@@ -33,6 +33,7 @@ class PageSalon {
   ouvrir(etat) {
     this.code = etat.code;
     this.moi = etat.moi;
+    this.hote = etat.hote; // id de l'hôte du salon (F10)
 
     this.codeAffiche.textContent = etat.code;
     this.page.hidden = false;
@@ -133,6 +134,7 @@ class PageSalon {
     this.connexion.ecouter("participants:liste", (liste) => this.afficherParticipants(liste));
     this.connexion.ecouter("chat:message", (message) => this.afficherMessage(message));
     this.connexion.ecouter("playlist:liste", (liste) => this.afficherPlaylist(liste));
+    this.connexion.ecouter("salon:hote", (donnees) => this.changerHote(donnees.hote));
     this.connexion.ecouter("video:etat", (etat) => this.appliquerEtatVideo(etat));
     this.connexion.ecouter("video:action", (donnees) => this.annoncerActionVideo(donnees));
   }
@@ -154,17 +156,51 @@ class PageSalon {
       nom.textContent = participant.pseudo;
 
       li.append(avatar, nom);
+      
+        // badge "hôte" à côté du pseudo de l'hôte (F10)
+      if (participant.id === this.hote) {
+        const hote = document.createElement("span");
+        hote.className = "badge-hote";
+        hote.textContent = "👑 hôte";
+        li.append(hote);
+      }
+
       if (this.moi !== null && participant.id === this.moi.id) {
         const toi = document.createElement("span");
         toi.className = "badge-toi";
         toi.textContent = "toi";
         li.append(toi);
-      }
+      } else if (this.jeSuisHote()) {
+        // bouton "Exclure", visible seulement pour l'hôte (F10)
+        const exclure = document.createElement("button");
+        exclure.className = "bouton-exclure";
+        exclure.type = "button";
+        exclure.textContent = "Exclure";
+        exclure.addEventListener("click", () => {
+          if (confirm("Exclure " + participant.pseudo + " du salon ?")) {
+            this.connexion.exclureParticipant(participant.id);
+          }
+        });
+        li.append(exclure);
+      }    
+        
       this.listeParticipants.append(li);
     }
     this.nombreParticipants.textContent = liste.length;
   }
+  // ---------- Hôte (F10) ----------
 
+  jeSuisHote() {
+    return this.moi !== null && this.moi.id === this.hote;
+  }
+
+  // le serveur annonce un (nouvel) hôte : on redessine la liste
+  changerHote(hote) {
+    this.hote = hote;
+    if (this.anciensParticipants !== null) {
+      this.afficherParticipants(this.anciensParticipants);
+    }
+  }
   // ---------- Notifications dans le chat (F15) ----------
 
   // compare l'ancienne liste et la nouvelle pour trouver qui arrive et qui part

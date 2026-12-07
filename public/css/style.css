@@ -654,3 +654,25 @@ body.clair .compteur {
         display: none;
     }
 }
+/* ===== Hôte du salon (F10) ===== */
+.badge-hote {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background-color: rgba(250, 204, 21, 0.15);
+    color: #facc15;
+}
+
+.bouton-exclure {
+    margin-left: auto;
+    padding: 4px 10px;
+    font-size: 12px;
+    background: transparent;
+    border: 1px solid var(--bordure);
+    color: var(--texte-doux);
+}
+
+.bouton-exclure:hover {
+    border-color: var(--rouge);
+    color: var(--rouge);
+}
