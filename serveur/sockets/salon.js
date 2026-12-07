@@ -42,6 +42,9 @@ function brancherSalon(io, socket, serveur, comptes = null) {
     sortir();
     const salon = serveur.creerSalon();
     try {
+      if (donnees.motDePasse) {
+        salon.proteger(donnees.motDePasse);
+      }
       entrer(salon, donnees.pseudo);
       const compte = socket.data.compte;
       if (compte !== undefined) {
@@ -60,6 +63,9 @@ function brancherSalon(io, socket, serveur, comptes = null) {
       const salon = serveur.trouverSalon(donnees.code);
       if (salon === null) {
         throw new Error("Ce salon n'existe pas");
+      }
+      if (!salon.motDePasseCorrect(donnees.motDePasse)) {
+        throw new Error("Mot de passe incorrect");
       }
       if (socket.data.code !== salon.code) {
         sortir();
