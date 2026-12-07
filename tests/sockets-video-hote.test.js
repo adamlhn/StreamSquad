@@ -63,3 +63,23 @@ test("un participant qui n'est pas l'hôte ne peut pas lancer la lecture", () =>
   assert.strictEqual(envois.length, avant);
   assert.strictEqual(b.dernier().evenement, "erreur");
 });
+
+test("l'hôte peut exclure un participant, un autre participant ne le peut pas", () => {
+  const { envois, serveur, fauxSocket } = preparer();
+  const a = fauxSocket("a");
+  a.envoyer("salon:creer", { pseudo: "Alice" });
+  const code = a.dernier().donnees.code;
+  const b = fauxSocket("b");
+  b.envoyer("salon:rejoindre", { code: code, pseudo: "Bob" });
+  const c = fauxSocket("c");
+  c.envoyer("salon:rejoindre", { code: code, pseudo: "Chloe" });
+  // Bob n'est pas l'hôte : il ne peut pas exclure Chloe.
+  b.envoyer("salon:exclure", { id: "c" });
+  assert.strictEqual(b.dernier().evenement, "erreur");
+  // Alice est l'hôte : elle peut exclure Chloe.
+  a.envoyer("salon:exclure", { id: "c" });
+  // Chloe reçoit l'ordre de sortie et n'est plus dans le salon.
+  const sortie = envois.find((e) => e.code === "c" && e.evenement === "salon:exclu");
+  assert.notStrictEqual(sortie, undefined);
+  assert.strictEqual(serveur.trouverSalon(code).participants.has("c"), false);
+});
