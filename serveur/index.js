@@ -9,6 +9,8 @@ const brancherSalon = require("./sockets/salon");
 const brancherPlaylist = require("./sockets/playlist");
 const brancherVideo = require("./sockets/video");
 const brancherChat = require("./sockets/chat");
+const Comptes = require("./logique/Comptes");
+const brancherCompte = require("./sockets/compte");
 
 const PORT = process.env.PORT || 3000;
 
@@ -24,11 +26,14 @@ const serveur = new Serveur((code, etat) => {
 });
 serveur.demarrerSynchro();
 
+const comptes = new Comptes(path.join(__dirname, "..", "comptes.json"));
+
 io.on("connection", (socket) => {
   brancherSalon(io, socket, serveur);
   brancherPlaylist(io, socket, serveur);
   brancherVideo(io, socket, serveur);
   brancherChat(io, socket, serveur);
+  brancherCompte(io, socket, comptes);
 });
 
 httpServeur.listen(PORT, () => {
