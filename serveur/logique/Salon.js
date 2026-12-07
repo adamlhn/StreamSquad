@@ -87,6 +87,8 @@ class Salon {
   etatComplet() {
     return {
       code: this.code,
+      // F10 : identifiant de l'hôte, pour que le front puisse l'afficher.
+      hote: this.hote,
       participants: this.listeParticipants(),
       messages: this.messages.map((m) => m.versObjet()),
       lecture: this.lecture.etat(),

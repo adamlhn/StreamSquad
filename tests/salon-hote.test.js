@@ -20,3 +20,10 @@ test("quand l'hôte quitte le salon, le plus ancien participant restant devient 
   // "b" est le plus ancien parmi ceux qui restent.
   assert.strictEqual(salon.hote, "b");
 });
+
+test("l'état complet du salon contient l'hôte", () => {
+  const salon = new Salon("ABC123");
+  salon.ajouterParticipant("a", "Alice");
+  // Le front lit l'hôte dans l'état envoyé quand on rejoint le salon.
+  assert.strictEqual(salon.etatComplet().hote, "a");
+});
