@@ -1,5 +1,6 @@
 const Participant = require("./Participant");
 const Message = require("./Message");
+const { choisirHote } = require("./hote");
 const Lecture = require("./Lecture");
 
 const MAX_MESSAGES = 50;
@@ -11,6 +12,8 @@ class Salon {
     this.messages = [];
     this.lecture = new Lecture();
     this.playlist = playlist;
+    // F10 : identifiant du socket de l'hôte, null tant que le salon est vide.
+    this.hote = null;
   }
 
   ajouterParticipant(id, pseudo) {
@@ -20,6 +23,8 @@ class Salon {
     const participant = new Participant(id, pseudo);
     participant.pseudo = this.pseudoLibre(participant.pseudo);
     this.participants.set(id, participant);
+    // F10 : l'hôte est mis à jour quand quelqu'un entre (le premier devient hôte).
+    this.hote = choisirHote(this.participants, this.hote);
     return participant;
   }
 
@@ -49,6 +54,8 @@ class Salon {
       return null;
     }
     this.participants.delete(id);
+    // F10 : si l'hôte part, le plus ancien participant restant devient hôte.
+    this.hote = choisirHote(this.participants, this.hote);
     return participant;
   }
 
@@ -80,6 +87,8 @@ class Salon {
   etatComplet() {
     return {
       code: this.code,
+      // F10 : identifiant de l'hôte, pour que le front puisse l'afficher.
+      hote: this.hote,
       participants: this.listeParticipants(),
       messages: this.messages.map((m) => m.versObjet()),
       lecture: this.lecture.etat(),
