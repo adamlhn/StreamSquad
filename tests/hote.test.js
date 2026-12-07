@@ -15,3 +15,11 @@ test("l'hôte actuel reste hôte tant qu'il est dans le salon", () => {
   // "b" est déjà l'hôte : on ne le change pas, même si "a" est plus ancien.
   assert.strictEqual(choisirHote(participants, "b"), "b");
 });
+
+test("quand l'hôte part, le plus ancien participant restant devient hôte", () => {
+  const participants = new Map([["a", {}], ["b", {}], ["c", {}]]);
+  // L'hôte "a" quitte le salon.
+  participants.delete("a");
+  // "b" est maintenant le plus ancien : il devient hôte.
+  assert.strictEqual(choisirHote(participants, "a"), "b");
+});
