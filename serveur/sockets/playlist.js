@@ -1,6 +1,6 @@
 const gererFinDeVideo = require("../logique/finDeVideo");
 
-function brancherPlaylist(io, socket, serveur) {
+function brancherPlaylist(io, socket, serveur, comptes = null) {  
   // le salon où se trouve ce socket (null s'il n'est dans aucun salon)
   function salonCourant() {
     const code = socket.data.code;
@@ -35,6 +35,15 @@ function brancherPlaylist(io, socket, serveur) {
     if (resultat.action === "ignoree") {
       return;
     }
+    // F9 : la vidéo terminée est ajoutée à l'historique du salon, puis envoyée à tous.
+    salon.historique.ajouter(donnees.idVideo);
+    // F9 : la vidéo est aussi gardée dans l'historique du compte qui possède le salon.
+    const proprietaire = comptes === null ? null : comptes.proprietaire(salon.code);
+    if (proprietaire !== null) {
+      proprietaire.ajouterVideo(salon.code, donnees.idVideo);
+      comptes.sauvegarder();
+    }
+    io.to(salon.code).emit("historique:liste", salon.historique.liste());
     io.to(salon.code).emit("video:etat", salon.lecture.etat());
     io.to(salon.code).emit("playlist:liste", salon.playlist.liste());
   });

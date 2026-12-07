@@ -103,3 +103,32 @@ test("une deuxième fin pour la même vidéo ne change rien", () => {
   assert.strictEqual(envois.length, nbEnvois);
   assert.deepStrictEqual(salon.playlist.liste(), ["9bZkp7q19f0"]);
 });
+
+test("F9 : une vidéo terminée est ajoutée à l'historique et envoyée au salon", () => {
+  const { envois, serveur, fauxSocket } = preparer();
+  const a = fauxSocket("a");
+  a.envoyer("salon:creer", { pseudo: "Kamelia" });
+  const salon = serveur.trouverSalon(a.data.code);
+  salon.lecture.charger("M7lc1UVf-VE");
+  salon.lecture.play(0);
+  a.envoyer("video:fin", { idVideo: "M7lc1UVf-VE" });
+  // La vidéo terminée est dans l'historique du salon.
+  assert.deepStrictEqual(salon.historique.liste(), ["M7lc1UVf-VE"]);
+  // Le salon reçoit l'historique à jour.
+  const envoi = envois.filter((e) => e.evenement === "historique:liste").pop();
+  assert.notStrictEqual(envoi, undefined);
+  assert.deepStrictEqual(envoi.donnees, ["M7lc1UVf-VE"]);
+});
+
+test("F9 : une deuxième fin pour la même vidéo n'ajoute rien à l'historique", () => {
+  const { serveur, fauxSocket } = preparer();
+  const a = fauxSocket("a");
+  a.envoyer("salon:creer", { pseudo: "Kamelia" });
+  const salon = serveur.trouverSalon(a.data.code);
+  salon.lecture.charger("M7lc1UVf-VE");
+  salon.lecture.play(0);
+  a.envoyer("video:fin", { idVideo: "M7lc1UVf-VE" });
+  a.envoyer("video:fin", { idVideo: "M7lc1UVf-VE" });
+  // La fin en double est ignorée : une seule entrée.
+  assert.deepStrictEqual(salon.historique.liste(), ["M7lc1UVf-VE"]);
+});

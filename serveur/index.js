@@ -30,7 +30,7 @@ const comptes = new Comptes(path.join(__dirname, "..", "comptes.json"));
 
 io.on("connection", (socket) => {
   brancherSalon(io, socket, serveur, comptes);
-  brancherPlaylist(io, socket, serveur);
+  brancherPlaylist(io, socket, serveur, comptes);
   brancherVideo(io, socket, serveur);
   brancherChat(io, socket, serveur);
   brancherCompte(io, socket, comptes);

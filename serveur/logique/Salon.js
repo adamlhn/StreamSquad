@@ -2,6 +2,7 @@ const Participant = require("./Participant");
 const Message = require("./Message");
 const { choisirHote } = require("./hote");
 const Lecture = require("./Lecture");
+const Historique = require("./Historique");
 
 const MAX_MESSAGES = 50;
 
@@ -15,6 +16,8 @@ class Salon {
     this.motDePasse = null;
     // F10 : identifiant du socket de l'hôte, null tant que le salon est vide.
     this.hote = null;
+    // F9 : historique des vidéos regardées dans ce salon.
+    this.historique = new Historique();
   }
 
   ajouterParticipant(id, pseudo) {
@@ -114,6 +117,8 @@ class Salon {
       messages: this.messages.map((m) => m.versObjet()),
       lecture: this.lecture.etat(),
       playlist: this.playlist ? this.playlist.liste() : [],
+      // F9 : vidéos déjà regardées dans ce salon, de la plus ancienne à la plus récente.
+      historique: this.historique.liste(),
     };
   }
 }

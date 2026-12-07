@@ -14,7 +14,8 @@ class Comptes {
     }
     const liste = JSON.parse(fs.readFileSync(this.chemin, "utf8"));
     for (const o of liste) {
-      const compte = new Compte(o.pseudo, o.hache, o.salons);
+      // F9 : on relit aussi l'historique (absent des anciens fichiers, alors vide).
+      const compte = new Compte(o.pseudo, o.hache, o.salons, o.historiques);
       this.comptes.set(compte.pseudo.toLowerCase(), compte);
     }
   }
@@ -46,6 +47,16 @@ class Comptes {
     return compte;
   }
 
+  // F9 : renvoie le compte qui possède le salon (celui qui l'a créé), ou null.
+  proprietaire(code) {
+    for (const compte of this.comptes.values()) {
+      if (compte.salons.includes(code)) {
+        return compte;
+      }
+    }
+    return null;
+  }
+  
   supprimer(pseudo, motDePasse) {
     const compte = this.connecter(pseudo, motDePasse);
     this.comptes.delete(compte.pseudo.toLowerCase());

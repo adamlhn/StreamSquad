@@ -89,6 +89,10 @@ function brancherSalon(io, socket, serveur, comptes = null) {
       let salon = serveur.trouverSalon(code);
       if (salon === null) {
         salon = serveur.creerSalon(code);
+        // F9 : on remet dans le salon l'historique gardé dans le compte.
+        for (const idVideo of compte.historiqueDe(code)) {
+          salon.historique.ajouter(idVideo);
+        }
       }
       if (socket.data.code !== salon.code) {
         sortir();
