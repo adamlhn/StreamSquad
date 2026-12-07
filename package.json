@@ -4,7 +4,7 @@
   "description": "Plateforme de visionnage de vidéo en groupe - Projet IL",
   "main": "index.js",
   "scripts": {
-    "test": "node --test tests/*.test.js",
+    "test": "node --test",
     "start": "node serveur/index.js",
     "dev": "node --watch serveur/index.js"
   },
