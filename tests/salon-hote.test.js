@@ -9,3 +9,14 @@ test("le premier participant qui entre dans le salon devient l'hôte", () => {
   // Le salon doit se souvenir de l'hôte.
   assert.strictEqual(salon.hote, "a");
 });
+
+test("quand l'hôte quitte le salon, le plus ancien participant restant devient hôte", () => {
+  const salon = new Salon("ABC123");
+  salon.ajouterParticipant("a", "Alice");
+  salon.ajouterParticipant("b", "Bob");
+  salon.ajouterParticipant("c", "Chloe");
+  // L'hôte "a" quitte le salon.
+  salon.retirerParticipant("a");
+  // "b" est le plus ancien parmi ceux qui restent.
+  assert.strictEqual(salon.hote, "b");
+});

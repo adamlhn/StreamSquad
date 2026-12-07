@@ -54,6 +54,8 @@ class Salon {
       return null;
     }
     this.participants.delete(id);
+    // F10 : si l'hôte part, le plus ancien participant restant devient hôte.
+    this.hote = choisirHote(this.participants, this.hote);
     return participant;
   }
 
