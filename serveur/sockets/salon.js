@@ -1,6 +1,11 @@
 const { estHote } = require("../logique/hote");
 
 function brancherSalon(io, socket, serveur) {
+  // F10 : prévient tout le salon de l'identifiant de l'hôte.
+  function annoncerHote(salon) {
+    io.to(salon.code).emit("salon:hote", { hote: salon.hote });
+  }
+  
   function entrer(salon, pseudo) {
     const participant = salon.ajouterParticipant(socket.id, pseudo);
     serveur.annulerFermeture(salon.code);
@@ -10,6 +15,7 @@ function brancherSalon(io, socket, serveur) {
     etat.moi = participant.versObjet();
     socket.emit("salon:rejoint", etat);
     io.to(salon.code).emit("participants:liste", salon.listeParticipants());
+    annoncerHote(salon);
   }
 
   function sortir() {
@@ -28,6 +34,7 @@ function brancherSalon(io, socket, serveur) {
       serveur.planifierFermeture(code);
     } else {
       io.to(code).emit("participants:liste", salon.listeParticipants());
+      annoncerHote(salon);
     }
   }
 
@@ -85,6 +92,7 @@ function brancherSalon(io, socket, serveur) {
       cible.data.code = undefined;
     }
     io.to(salon.code).emit("participants:liste", salon.listeParticipants());
+    annoncerHote(salon);
   });
 
   socket.on("salon:quitter", () => {

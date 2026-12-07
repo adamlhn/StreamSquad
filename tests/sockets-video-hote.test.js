@@ -83,3 +83,18 @@ test("l'hôte peut exclure un participant, un autre participant ne le peut pas",
   assert.notStrictEqual(sortie, undefined);
   assert.strictEqual(serveur.trouverSalon(code).participants.has("c"), false);
 });
+
+test("quand l'hôte quitte le salon, le nouvel hôte est annoncé à tout le salon", () => {
+  const { envois, fauxSocket } = preparer();
+  const a = fauxSocket("a");
+  a.envoyer("salon:creer", { pseudo: "Alice" });
+  const code = a.dernier().donnees.code;
+  const b = fauxSocket("b");
+  b.envoyer("salon:rejoindre", { code: code, pseudo: "Bob" });
+  // Alice, l'hôte, quitte le salon.
+  a.envoyer("salon:quitter");
+  // Le salon est prévenu que Bob est le nouvel hôte.
+  const annonce = envois.filter((e) => e.evenement === "salon:hote").pop();
+  assert.notStrictEqual(annonce, undefined);
+  assert.deepStrictEqual(annonce.donnees, { hote: "b" });
+});
