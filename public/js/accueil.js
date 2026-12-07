@@ -86,7 +86,13 @@ connexion.ecouter("erreur", (erreur) => {
     afficherErreur(texte); // sur l'accueil
   }
 });
-
+// l'hôte nous a exclu : retour à l'accueil, sans reconnexion automatique (F10)
+connexion.ecouter("salon:exclu", () => {
+  oublierSalon();
+  pageSalon.fermer();
+  pageAccueil.hidden = false;
+  afficherErreur("Vous avez été exclu du salon par l'hôte.");
+});
 // bouton "Quitter" : retour à l'accueil
 document.getElementById("bouton-quitter").addEventListener("click", () => {
   oublierSalon();

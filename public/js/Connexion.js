@@ -17,7 +17,10 @@ class Connexion {
   quitterSalon() {
     this.socket.emit("salon:quitter");
   }
-
+    // l'hôte exclut un participant (F10)
+  exclureParticipant(id) {
+    this.socket.emit("salon:exclure", { id: id });
+  }
   // --- Chat ---
   envoyerMessage(texte) {
     this.socket.emit("chat:envoyer", { texte: texte });
