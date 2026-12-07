@@ -24,10 +24,14 @@ class Serveur {
     return code;
   }
 
-  creerSalon() {
-    let code = this.genererCode();
-    while (this.salons.has(code)) {
+  creerSalon(code = null) {
+    if (code === null) {
       code = this.genererCode();
+      while (this.salons.has(code)) {
+        code = this.genererCode();
+      }
+    } else if (this.salons.has(code)) {
+      throw new Error("Ce salon est déjà ouvert");
     }
     const salon = new Salon(code, new Playlist());
     this.salons.set(code, salon);

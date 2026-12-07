@@ -1,126 +1,216 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>StreamSquad</title>
-    <link rel="stylesheet" href="css/style.css">
-</head>
-<body>
-
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
     <!-- ===== PAGE D'ACCUEIL ===== -->
     <div id="page-accueil">
-        <header class="hero">
-            <div class="logo">
-                <span class="logo-icone">▶</span>
-                <span>StreamSquad</span>
+      <header class="hero">
+        <div class="logo">
+          <span class="logo-icone">▶</span>
+          <span>StreamSquad</span>
+        </div>
+        <h1>Regardez YouTube <span class="accent">ensemble</span>, à distance.</h1>
+        <p>Créez un salon, partagez le code, et tout le monde voit la même vidéo au même moment.</p>
+      </header>
+
+      <main class="cartes">
+        <section class="carte">
+          <h2>Créer un salon</h2>
+          <p>Vous recevrez un code à partager avec vos amis.</p>
+
+          <form id="form-creer">
+            <label for="pseudo-creer">Votre pseudo</label>
+            <input
+              type="text"
+              id="pseudo-creer"
+              minlength="2"
+              maxlength="20"
+              placeholder="Ex : Racha"
+              autocomplete="off"
+              required
+            />
+            <button type="submit">Créer un salon</button>
+          </form>
+        </section>
+
+        <section class="carte">
+          <h2>Rejoindre un salon</h2>
+          <p>Entrez le code que vos amis vous ont donné.</p>
+
+          <form id="form-rejoindre">
+            <label for="pseudo-rejoindre">Votre pseudo</label>
+            <input
+              type="text"
+              id="pseudo-rejoindre"
+              minlength="2"
+              maxlength="20"
+              placeholder="Ex : Adam"
+              autocomplete="off"
+              required
+            />
+
+            <label for="code-salon">Code du salon</label>
+            <input
+              type="text"
+              id="code-salon"
+              minlength="6"
+              maxlength="6"
+              placeholder="ABC234"
+              autocomplete="off"
+              class="champ-code"
+              required
+            />
+
+            <button type="submit" class="bouton-secondaire">Rejoindre</button>
+          </form>
+        </section>
+
+        <section class="carte carte-compte">
+          <h2>Mon compte <span class="facultatif">(facultatif)</span></h2>
+
+          <!-- pas connecté -->
+          <div id="compte-deconnecte">
+            <p>Avec un compte, vous retrouvez les salons que vous avez créés.</p>
+            <form id="form-compte">
+              <label for="pseudo-compte">Pseudo</label>
+              <input
+                type="text"
+                id="pseudo-compte"
+                minlength="2"
+                maxlength="20"
+                autocomplete="username"
+                required
+              />
+
+              <label for="mdp-compte">Mot de passe (6 caractères minimum)</label>
+              <input
+                type="password"
+                id="mdp-compte"
+                minlength="6"
+                autocomplete="current-password"
+                required
+              />
+
+              <div class="boutons-compte">
+                <button type="submit">Se connecter</button>
+                <button type="button" id="bouton-inscription" class="bouton-secondaire">
+                  Créer un compte
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- connecté -->
+          <div id="compte-connecte" hidden>
+            <p>Connecté en tant que <strong id="pseudo-connecte"></strong>.</p>
+
+            <h3>Mes salons</h3>
+            <ul id="liste-mes-salons" class="liste-mes-salons"></ul>
+            <p id="aucun-salon" class="vide">Vous n'avez pas encore créé de salon.</p>
+
+            <div class="boutons-compte">
+              <button type="button" id="bouton-deconnexion" class="bouton-secondaire">
+                Se déconnecter
+              </button>
             </div>
-            <h1>Regardez YouTube <span class="accent">ensemble</span>, à distance.</h1>
-            <p>Créez un salon, partagez le code, et tout le monde voit la même vidéo au même moment.</p>
-        </header>
 
-        <main class="cartes">
-            <section class="carte">
-                <h2>Créer un salon</h2>
-                <p>Vous recevrez un code à partager avec vos amis.</p>
-
-                <form id="form-creer">
-                    <label for="pseudo-creer">Votre pseudo</label>
-                    <input type="text" id="pseudo-creer" minlength="2" maxlength="20"
-                           placeholder="Ex : Racha" autocomplete="off" required>
-                    <button type="submit">Créer un salon</button>
-                </form>
-            </section>
-
-            <section class="carte">
-                <h2>Rejoindre un salon</h2>
-                <p>Entrez le code que vos amis vous ont donné.</p>
-
-                <form id="form-rejoindre">
-                    <label for="pseudo-rejoindre">Votre pseudo</label>
-                    <input type="text" id="pseudo-rejoindre" minlength="2" maxlength="20"
-                           placeholder="Ex : Adam" autocomplete="off" required>
-
-                    <label for="code-salon">Code du salon</label>
-                    <input type="text" id="code-salon" minlength="6" maxlength="6"
-                           placeholder="ABC234" autocomplete="off" class="champ-code" required>
-
-                    <button type="submit" class="bouton-secondaire">Rejoindre</button>
-                </form>
-            </section>
-
-            <p id="message-erreur" role="alert" aria-live="polite"></p>
-        </main>
+            <form id="form-supprimer" class="form-supprimer">
+              <label for="mdp-supprimer">Supprimer mon compte (mot de passe)</label>
+              <input type="password" id="mdp-supprimer" autocomplete="current-password" required />
+              <button type="submit" class="bouton-quitter">Supprimer</button>
+            </form>
+          </div>
+        </section>
+        <p id="message-erreur" role="alert" aria-live="polite"></p>
+      </main>
     </div>
 
     <!-- ===== PAGE DU SALON ===== -->
     <div id="page-salon" hidden>
-        <header class="barre-salon">
-            <a href="/" class="logo" title="Retour à l'accueil">
-                <span class="logo-icone">▶</span>
-                <span>StreamSquad</span>
-            </a>
+      <header class="barre-salon">
+        <a href="/" class="logo" title="Retour à l'accueil">
+          <span class="logo-icone">▶</span>
+          <span>StreamSquad</span>
+        </a>
 
-            <div class="infos-salon">
-                <span class="etiquette">Code du salon</span>
-                <span id="code-affiche" class="code"></span>
-                <button id="bouton-copier" class="bouton-petit" type="button">Copier le lien</button>
+        <div class="infos-salon">
+          <span class="etiquette">Code du salon</span>
+          <span id="code-affiche" class="code"></span>
+          <button id="bouton-copier" class="bouton-petit" type="button">Copier le lien</button>
+        </div>
+
+        <button id="bouton-quitter" class="bouton-petit bouton-quitter" type="button">
+          Quitter
+        </button>
+      </header>
+
+      <main class="grille-salon">
+        <!-- Colonne de gauche : vidéo + playlist -->
+        <div class="colonne-video">
+          <div class="cadre-video">
+            <div id="lecteur"></div>
+            <div id="aucune-video" class="aucune-video">
+              <p>Aucune vidéo pour l'instant.</p>
+              <p>Collez un lien YouTube ci-dessous pour commencer.</p>
             </div>
+            <button id="bouton-rejoindre-lecture" type="button" hidden>
+              ▶ Rejoindre la lecture
+            </button>
+          </div>
 
-            <button id="bouton-quitter" class="bouton-petit bouton-quitter" type="button">Quitter</button>
-        </header>
+          <form id="form-video" class="form-video">
+            <input
+              type="text"
+              id="lien-video"
+              placeholder="Collez un lien YouTube (youtube.com/watch?v=... ou youtu.be/...)"
+              autocomplete="off"
+              required
+            />
+            <button type="submit" id="bouton-lire">Lire</button>
+            <button type="button" id="bouton-ajouter" class="bouton-secondaire">+ Playlist</button>
+          </form>
 
-        <main class="grille-salon">
-            <!-- Colonne de gauche : vidéo + playlist -->
-            <div class="colonne-video">
-                <div class="cadre-video">
-                    <div id="lecteur"></div>
-                    <div id="aucune-video" class="aucune-video">
-                        <p>Aucune vidéo pour l'instant.</p>
-                        <p>Collez un lien YouTube ci-dessous pour commencer.</p>
-                    </div>
-                    <button id="bouton-rejoindre-lecture" type="button" hidden>
-                        ▶ Rejoindre la lecture
-                    </button>
-                </div>
+          <section class="panneau">
+            <h3>Playlist <span id="nombre-playlist" class="compteur">0</span></h3>
+            <ol id="liste-playlist" class="liste-playlist"></ol>
+            <p id="playlist-vide" class="vide">La playlist est vide.</p>
+          </section>
+        </div>
 
-                <form id="form-video" class="form-video">
-                    <input type="text" id="lien-video" placeholder="Collez un lien YouTube (youtube.com/watch?v=... ou youtu.be/...)"
-                           autocomplete="off" required>
-                    <button type="submit" id="bouton-lire">Lire</button>
-                    <button type="button" id="bouton-ajouter" class="bouton-secondaire">+ Playlist</button>
-                </form>
+        <!-- Colonne de droite : participants + chat -->
+        <aside class="colonne-cote">
+          <section class="panneau">
+            <h3>Participants <span id="nombre-participants" class="compteur">0</span></h3>
+            <ul id="liste-participants" class="liste-participants"></ul>
+          </section>
 
-                <section class="panneau">
-                    <h3>Playlist <span id="nombre-playlist" class="compteur">0</span></h3>
-                    <ol id="liste-playlist" class="liste-playlist"></ol>
-                    <p id="playlist-vide" class="vide">La playlist est vide.</p>
-                </section>
-            </div>
-
-            <!-- Colonne de droite : participants + chat -->
-            <aside class="colonne-cote">
-                <section class="panneau">
-                    <h3>Participants <span id="nombre-participants" class="compteur">0</span></h3>
-                    <ul id="liste-participants" class="liste-participants"></ul>
-                </section>
-
-                <section class="panneau panneau-chat">
-                    <h3>Chat</h3>
-                    <ul id="liste-messages" class="liste-messages"></ul>
-                    <form id="form-chat" class="form-chat">
-                        <input type="text" id="texte-message" maxlength="500"
-                               placeholder="Votre message..." autocomplete="off" required>
-                        <button type="submit">Envoyer</button>
-                    </form>
-                </section>
-            </aside>
-        </main>
+          <section class="panneau panneau-chat">
+            <h3>Chat</h3>
+            <ul id="liste-messages" class="liste-messages"></ul>
+            <form id="form-chat" class="form-chat">
+              <input
+                type="text"
+                id="texte-message"
+                maxlength="500"
+                placeholder="Votre message..."
+                autocomplete="off"
+                required
+              />
+              <button type="submit">Envoyer</button>
+            </form>
+          </section>
+        </aside>
+      </main>
     </div>
 
     <!-- Bouton mode clair / sombre (F13) -->
     <button id="bouton-theme" class="bouton-theme" type="button">☀️</button>
-    
+
     <!-- Notification en bas de l'écran (erreurs, "lien copié", etc.) -->
     <div id="notification" class="notification" hidden></div>
 
@@ -129,7 +219,8 @@
     <script src="js/Lecteur.js"></script>
     <script src="js/salon.js"></script>
     <script src="js/accueil.js"></script>
+    <script src="js/compte.js"></script>
     <script src="js/theme.js"></script>
     <script src="https://www.youtube.com/iframe_api"></script>
-</body>
+  </body>
 </html>

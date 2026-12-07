@@ -1,6 +1,5 @@
 const { estHote } = require("../logique/hote");
-
-function brancherSalon(io, socket, serveur) {
+function brancherSalon(io, socket, serveur, comptes = null) {
   function entrer(salon, pseudo) {
     const participant = salon.ajouterParticipant(socket.id, pseudo);
     serveur.annulerFermeture(salon.code);
@@ -36,6 +35,12 @@ function brancherSalon(io, socket, serveur) {
     const salon = serveur.creerSalon();
     try {
       entrer(salon, donnees.pseudo);
+      const compte = socket.data.compte;
+      if (compte !== undefined) {
+        compte.ajouterSalon(salon.code);
+        comptes.sauvegarder();
+        socket.emit("compte:connecte", { pseudo: compte.pseudo, salons: compte.salons });
+      }
     } catch (e) {
       serveur.fermerSalon(salon.code);
       socket.emit("erreur", { message: e.message });
@@ -57,6 +62,28 @@ function brancherSalon(io, socket, serveur) {
     }
   });
 
+  socket.on("salon:rouvrir", (donnees) => {
+    try {
+      const compte = socket.data.compte;
+      if (compte === undefined) {
+        throw new Error("Il faut être connecté à un compte");
+      }
+      const code = String(donnees.code).trim().toUpperCase();
+      if (!compte.salons.includes(code)) {
+        throw new Error("Ce salon n'est pas à toi");
+      }
+      let salon = serveur.trouverSalon(code);
+      if (salon === null) {
+        salon = serveur.creerSalon(code);
+      }
+      if (socket.data.code !== salon.code) {
+        sortir();
+      }
+      entrer(salon, compte.pseudo);
+    } catch (e) {
+      socket.emit("erreur", { message: e.message });
+    }
+  });
   // F10 : l'hôte peut exclure un participant du salon.
   socket.on("salon:exclure", (donnees) => {
     const salon = serveur.trouverSalon(socket.data.code);
