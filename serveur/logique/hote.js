@@ -14,4 +14,10 @@ function choisirHote(participants, hoteActuel = null) {
   return null;
 }
 
-module.exports = { choisirHote };
+// F10 : seul l'hôte peut contrôler la vidéo.
+// Renvoie true si le participant "id" est l'hôte du salon.
+function estHote(id, hote) {
+  return id === hote;
+}
+
+module.exports = { choisirHote, estHote };

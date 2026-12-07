@@ -1,8 +1,7 @@
 // Tests de la fonctionnalité F10 : l'hôte du salon.
 const test = require("node:test");
 const assert = require("node:assert");
-const { choisirHote } = require("../serveur/logique/hote");
-
+const { choisirHote, estHote } = require("../serveur/logique/hote");
 test("le premier participant du salon est l'hôte", () => {
   // Une Map garde l'ordre d'arrivée : "a" est arrivé avant "b".
   const participants = new Map([["a", {}], ["b", {}]]);
@@ -22,4 +21,10 @@ test("quand l'hôte part, le plus ancien participant restant devient hôte", () 
   participants.delete("a");
   // "b" est maintenant le plus ancien : il devient hôte.
   assert.strictEqual(choisirHote(participants, "a"), "b");
+});
+
+test("seul l'hôte peut contrôler la vidéo", () => {
+  // "a" est l'hôte : il peut contrôler, pas "b".
+  assert.strictEqual(estHote("a", "a"), true);
+  assert.strictEqual(estHote("b", "a"), false);
 });
