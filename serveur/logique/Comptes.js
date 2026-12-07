@@ -45,6 +45,12 @@ class Comptes {
     }
     return compte;
   }
+
+  supprimer(pseudo, motDePasse) {
+    const compte = this.connecter(pseudo, motDePasse);
+    this.comptes.delete(compte.pseudo.toLowerCase());
+    this.sauvegarder();
+  }
 }
 
 module.exports = Comptes;

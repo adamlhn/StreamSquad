@@ -50,3 +50,19 @@ test("le mot de passe n'est pas écrit en clair dans le fichier", () => {
   new Comptes(chemin).creer("adam", "secret123");
   assert.strictEqual(fs.readFileSync(chemin, "utf8").includes("secret123"), false);
 });
+
+test("supprimer avec le bon mot de passe : le compte disparaît du fichier", () => {
+  const chemin = cheminTemporaire();
+  const comptes = new Comptes(chemin);
+  comptes.creer("adam", "secret123");
+  comptes.supprimer("adam", "secret123");
+  const apres = new Comptes(chemin);
+  assert.throws(() => apres.connecter("adam", "secret123"));
+});
+
+test("supprimer avec un mauvais mot de passe : refusé, le compte reste", () => {
+  const comptes = new Comptes(cheminTemporaire());
+  comptes.creer("adam", "secret123");
+  assert.throws(() => comptes.supprimer("adam", "autre"));
+  assert.strictEqual(comptes.connecter("adam", "secret123").pseudo, "adam");
+});

@@ -24,6 +24,20 @@ function brancherCompte(io, socket, comptes) {
     socket.data.compte = undefined;
     socket.emit("compte:deconnecte");
   });
+
+  socket.on("compte:supprimer", (donnees) => {
+    try {
+      const compte = socket.data.compte;
+      if (compte === undefined) {
+        throw new Error("Il faut être connecté à un compte");
+      }
+      comptes.supprimer(compte.pseudo, donnees.motDePasse);
+      socket.data.compte = undefined;
+      socket.emit("compte:supprime");
+    } catch (e) {
+      socket.emit("erreur", { message: e.message });
+    }
+  });
 }
 
 module.exports = brancherCompte;

@@ -67,3 +67,20 @@ test("compte:deconnexion oublie le compte", () => {
   assert.strictEqual(socket.dernier().evenement, "compte:deconnecte");
   assert.strictEqual(socket.data.compte, undefined);
 });
+
+test("compte:supprimer avec le bon mot de passe supprime le compte", () => {
+  const { comptes, socket } = preparer();
+  socket.envoyer("compte:creer", { pseudo: "adam", motDePasse: "secret123" });
+  socket.envoyer("compte:supprimer", { motDePasse: "secret123" });
+  assert.strictEqual(socket.dernier().evenement, "compte:supprime");
+  assert.strictEqual(socket.data.compte, undefined);
+  assert.throws(() => comptes.connecter("adam", "secret123"));
+});
+
+test("compte:supprimer avec un mauvais mot de passe renvoie une erreur", () => {
+  const { socket } = preparer();
+  socket.envoyer("compte:creer", { pseudo: "adam", motDePasse: "secret123" });
+  socket.envoyer("compte:supprimer", { motDePasse: "autre" });
+  assert.strictEqual(socket.dernier().evenement, "erreur");
+  assert.strictEqual(socket.data.compte.pseudo, "adam");
+});
