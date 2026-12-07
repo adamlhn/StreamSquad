@@ -89,3 +89,20 @@ setTimeout(() => {
   console.log("Test 14 - salon gardé si quelqu'un revient (true) :", serveur.trouverSalon(code2) !== null);
 }, 1500);
  
+const f = fauxSocket("socket-f");
+f.envoyer("salon:creer", { pseudo: "Adam", motDePasse: "secret" });
+const code3 = f.dernier().donnees.code;
+console.log("Test 15 - salon protégé (true) :", f.dernier().donnees.protege);
+console.log("Test 16 - mot de passe jamais envoyé (undefined) :", f.dernier().donnees.motDePasse);
+
+const g = fauxSocket("socket-g");
+g.envoyer("salon:rejoindre", { code: code3, pseudo: "Racha" });
+console.log("Test 17 - sans mot de passe refusé :", g.dernier());
+g.envoyer("salon:rejoindre", { code: code3, pseudo: "Racha", motDePasse: "faux" });
+console.log("Test 18 - mauvais mot de passe refusé :", g.dernier().donnees.message);
+g.envoyer("salon:rejoindre", { code: code3, pseudo: "Racha", motDePasse: "secret" });
+console.log("Test 19 - bon mot de passe accepté (salon:rejoint) :", g.dernier().evenement);
+
+const h = fauxSocket("socket-h");
+h.envoyer("salon:creer", { pseudo: "Kamelia", motDePasse: "abc" });
+console.log("Test 20 - mot de passe trop court refusé :", h.dernier().donnees.message);

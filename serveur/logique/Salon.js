@@ -11,6 +11,7 @@ class Salon {
     this.messages = [];
     this.lecture = new Lecture();
     this.playlist = playlist;
+    this.motDePasse = null;
   }
 
   ajouterParticipant(id, pseudo) {
@@ -56,6 +57,25 @@ class Salon {
     return this.participants.size === 0;
   }
 
+  proteger(motDePasse) {
+    const mdp = String(motDePasse);
+    if (mdp.length < 4 || mdp.length > 30) {
+      throw new Error("Le mot de passe doit faire entre 4 et 30 caractères");
+    }
+    this.motDePasse = mdp;
+  }
+
+  estProtege() {
+    return this.motDePasse !== null;
+  }
+
+  motDePasseCorrect(motDePasse) {
+    if (!this.estProtege()) {
+      return true;
+    }
+    return motDePasse === this.motDePasse;
+  }
+
   ajouterMessage(id, texte) {
     const participant = this.participants.get(id);
     if (participant === undefined) {
@@ -80,6 +100,7 @@ class Salon {
   etatComplet() {
     return {
       code: this.code,
+      protege: this.estProtege(),
       participants: this.listeParticipants(),
       messages: this.messages.map((m) => m.versObjet()),
       lecture: this.lecture.etat(),
