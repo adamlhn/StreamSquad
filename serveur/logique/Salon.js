@@ -18,6 +18,7 @@ class Salon {
     this.hote = null;
     // F9 : historique des vidéos regardées dans ce salon.
     this.historique = new Historique();
+    this.votes = new Map();
   }
 
   ajouterParticipant(id, pseudo) {
@@ -58,6 +59,7 @@ class Salon {
       return null;
     }
     this.participants.delete(id);
+    this.votes.delete(id);
     // F10 : si l'hôte part, le plus ancien participant restant devient hôte.
     this.hote = choisirHote(this.participants, this.hote);
     return participant;
@@ -65,6 +67,59 @@ class Salon {
 
   estVide() {
     return this.participants.size === 0;
+  }
+
+  voter(id, idVideo) {
+    if (!this.participants.has(id)) {
+      throw new Error("Il faut être dans le salon pour voter");
+    }
+    if (!this.playlist.liste().includes(idVideo)) {
+      throw new Error("Cette vidéo n'est pas dans la playlist");
+    }
+    this.votes.set(id, idVideo);
+  }
+
+  nombreDeVotes(idVideo) {
+    let nombre = 0;
+    for (const choix of this.votes.values()) {
+      if (choix === idVideo) {
+        nombre++;
+      }
+    }
+    return nombre;
+  }
+
+  listeVotes() {
+    const liste = [];
+    if (this.playlist === null) {
+      return liste;
+    }
+    for (const idVideo of this.playlist.liste()) {
+      liste.push({ idVideo: idVideo, votes: this.nombreDeVotes(idVideo) });
+    }
+    return liste;
+  }
+
+  videoGagnante() {
+    let gagnante = null;
+    let meilleur = 0;
+    for (const idVideo of this.playlist.liste()) {
+      if (this.nombreDeVotes(idVideo) > meilleur) {
+        gagnante = idVideo;
+        meilleur = this.nombreDeVotes(idVideo);
+      }
+    }
+    return gagnante;
+  }
+
+  appliquerVotes() {
+    const gagnante = this.videoGagnante();
+    if (gagnante !== null) {
+      const videos = this.playlist.videos;
+      videos.splice(videos.indexOf(gagnante), 1);
+      videos.unshift(gagnante);
+    }
+    this.votes.clear();
   }
 
   proteger(motDePasse) {
@@ -119,6 +174,7 @@ class Salon {
       playlist: this.playlist ? this.playlist.liste() : [],
       // F9 : vidéos déjà regardées dans ce salon, de la plus ancienne à la plus récente.
       historique: this.historique.liste(),
+      votes: this.listeVotes(),
     };
   }
 }

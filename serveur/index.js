@@ -9,6 +9,7 @@ const brancherSalon = require("./sockets/salon");
 const brancherPlaylist = require("./sockets/playlist");
 const brancherVideo = require("./sockets/video");
 const brancherChat = require("./sockets/chat");
+const brancherVote = require("./sockets/vote");
 const Comptes = require("./logique/Comptes");
 const brancherCompte = require("./sockets/compte");
 
@@ -33,6 +34,7 @@ io.on("connection", (socket) => {
   brancherPlaylist(io, socket, serveur, comptes);
   brancherVideo(io, socket, serveur);
   brancherChat(io, socket, serveur);
+  brancherVote(io, socket, serveur);
   brancherCompte(io, socket, comptes);
 });
 

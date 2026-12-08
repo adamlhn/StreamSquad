@@ -31,6 +31,9 @@ function brancherPlaylist(io, socket, serveur, comptes = null) {
     if (salon === null) {
       return;
     }
+    if (salon.lecture.idVideo === (donnees && donnees.idVideo)) {
+      salon.appliquerVotes();
+    }
     const resultat = gererFinDeVideo(salon.lecture, salon.playlist, donnees && donnees.idVideo);
     if (resultat.action === "ignoree") {
       return;
@@ -46,6 +49,7 @@ function brancherPlaylist(io, socket, serveur, comptes = null) {
     io.to(salon.code).emit("historique:liste", salon.historique.liste());
     io.to(salon.code).emit("video:etat", salon.lecture.etat());
     io.to(salon.code).emit("playlist:liste", salon.playlist.liste());
+    io.to(salon.code).emit("playlist:votes", salon.listeVotes());
   });
 }
 
