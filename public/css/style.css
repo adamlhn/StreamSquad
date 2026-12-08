@@ -676,3 +676,13 @@ body.clair .compteur {
     border-color: var(--rouge);
     color: var(--rouge);
 }
+
+/* ===== Vote pour la prochaine vidéo (F14) ===== */
+.bouton-vote {
+    align-self: flex-start;
+    padding: 4px 10px;
+    font-size: 12px;
+    background: transparent;
+    border: 1px solid var(--violet);
+    color: var(--violet);
+}
