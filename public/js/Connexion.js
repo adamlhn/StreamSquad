@@ -34,6 +34,11 @@ class Connexion {
   ajouterALaPlaylist(url) {
     this.socket.emit("playlist:ajouter", { url: url });
   }
+  
+  // vote pour la prochaine vidéo (F14)
+  voterPour(idVideo) {
+    this.socket.emit("playlist:voter", { idVideo: idVideo });
+  }
 
   // --- Outils génériques ---
   ecouter(evenement, fonction) {
