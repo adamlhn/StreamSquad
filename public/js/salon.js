@@ -10,6 +10,8 @@ class PageSalon {
     this.lecteur = null;
     this.etatEnAttente = null; // état vidéo reçu avant que le lecteur soit prêt
     this.anciensParticipants = null; // pour savoir qui arrive et qui part (F15)
+    this.playlist = []; // dernière playlist reçue
+    this.votes = {}; // nombre de votes par vidéo (F14)
 
     // éléments de la page
     this.page = document.getElementById("page-salon");
@@ -50,6 +52,7 @@ class PageSalon {
     for (const message of etat.messages) {
       this.afficherMessage(message);
     }
+    this.enregistrerVotes(etat.votes || []);
     this.afficherPlaylist(etat.playlist);
     this.afficherHistorique(etat.historique || []);
     this.appliquerEtatVideo(etat.lecture);
@@ -138,6 +141,10 @@ class PageSalon {
     this.connexion.ecouter("participants:liste", (liste) => this.afficherParticipants(liste));
     this.connexion.ecouter("chat:message", (message) => this.afficherMessage(message));
     this.connexion.ecouter("playlist:liste", (liste) => this.afficherPlaylist(liste));
+    this.connexion.ecouter("playlist:votes", (liste) => {
+      this.enregistrerVotes(liste);
+      this.afficherPlaylist(this.playlist);
+    });
     this.connexion.ecouter("historique:liste", (liste) => this.afficherHistorique(liste));
     this.connexion.ecouter("salon:hote", (donnees) => this.changerHote(donnees.hote));
     this.connexion.ecouter("video:etat", (etat) => this.appliquerEtatVideo(etat));
@@ -289,6 +296,7 @@ class PageSalon {
   // ---------- Playlist (F7) ----------
 
   afficherPlaylist(liste) {
+    this.playlist = liste;
     this.listePlaylist.innerHTML = "";
     liste.forEach((video, index) => {
       // la classe Playlist envoie des identifiants ; on accepte aussi un objet { idVideo }
@@ -303,11 +311,27 @@ class PageSalon {
       const texte = document.createElement("span");
       texte.textContent = index + 1 + ". youtu.be/" + idVideo;
 
-      li.append(miniature, texte);
+            // bouton pour voter pour cette vidéo, avec le nombre de votes (F14)
+      const voter = document.createElement("button");
+      voter.type = "button";
+      voter.className = "bouton-vote";
+      voter.textContent = "👍 Voter (" + (this.votes[idVideo] || 0) + ")";
+      voter.addEventListener("click", () => this.connexion.voterPour(idVideo));
+
+      li.append(miniature, texte, voter);
       this.listePlaylist.append(li);
     });
     this.nombrePlaylist.textContent = liste.length;
     this.playlistVide.hidden = liste.length > 0;
+  }
+    // ---------- Votes (F14) ----------
+
+  // le serveur envoie [{ idVideo, votes }] : on garde le nombre de votes par vidéo
+  enregistrerVotes(liste) {
+    this.votes = {};
+    for (const element of liste) {
+      this.votes[element.idVideo] = element.votes;
+    }
   }
   // ---------- Historique (F9) ----------
 
